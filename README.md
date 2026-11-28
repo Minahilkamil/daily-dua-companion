@@ -27,6 +27,9 @@
 - [Features](#-features)
 - [Tech Stack](#-tech-stack)
 - [Screenshots](#-screenshots)
+- [How It Works](#how-it-works)
+- [Security](#security)
+- [Testing and CI](#testing-and-ci)
 - [Project Structure](#-project-structure)
 - [Getting Started](#-getting-started)
   - [Prerequisites](#prerequisites)
@@ -52,7 +55,7 @@
 - **🌗 Light & Dark Mode**: Switch between elegant light and dark themes. Preference is saved locally per device.
 - **🔐 Secure Authentication**: Email/password sign-up and login powered by Supabase Auth, complete with session persistence.
 - **☁️ Cross-device Sync**: Chat history and favorites are stored in Supabase, so they follow you across devices.
-- **📜 Verified References**: Every dua is sourced from authentic hadith collections (Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, etc.) — no invented or guessed religious text.
+- **📜 Verified References**: 30 verified duas, each checked against sunnah.com or quran.com, served by ID from the database.
 
 ### UX Highlights
 
@@ -74,6 +77,8 @@
 | **Storage**    | `@react-native-async-storage/async-storage` (theme + sessions)     |
 | **Icons**      | `@expo/vector-icons` (Ionicons)                                    |
 | **State**      | React Hooks (`useState`, `useEffect`, `useMemo`, `useRef`)         |
+| **Hosting**    | Vercel (web build of the Expo app)                                 |
+| **Testing**    | Jest (jest-expo) + GitHub Actions CI                               |
 
 ---
 
@@ -89,11 +94,42 @@
 
 ---
 
+## How It Works
+
+1. The user asks in English or Roman Urdu.
+2. The app matches the question to a verified dua (typo-tolerant matching with spelling aliases).
+3. Only the dua **ID** is sent to a Supabase Edge Function.
+4. The server reads the text from its own `duas` table (`verified = true`) and asks Gemini only for a short reflection around it.
+5. If Gemini is unavailable, the verified dua is shown without commentary.
+
+---
+
+## Security
+
+- The Gemini API key lives only in Supabase secrets, never in client code.
+- Row Level Security is enabled on every table; `duas` is read-only.
+- Login is required; the function validates input, rate-limits per user and uses a CORS allow-list.
+- The client cannot inject dua text: the server looks it up by ID.
+
+---
+
+## Testing and CI
+
+- 30+ Jest tests covering dua matching and data integrity.
+- GitHub Actions runs type-checking and tests on every push.
+- A daily keepalive workflow prevents the free-tier database from pausing.
+
+---
+
 ## 🏗️ Project Structure
 
 ```
 daily-dua-companion/
 ├── .env.example                 # Example env template
+├── .github/
+│   └── workflows/
+│       ├── ci.yml               # Type-check + tests on push/PR
+│       └── keepalive.yml        # Daily Supabase keepalive ping
 ├── .gitignore
 ├── app.json                     # Expo app config
 ├── App.tsx                      # Root entry: navigation, theme, auth state
@@ -108,11 +144,16 @@ daily-dua-companion/
 │       ├── icon.png
 │       └── splash.png
 │
+├── scripts/
+│   └── generate-duas-seed.js    # Generates SQL seed from verified duas
+│
 ├── src/
 │   ├── constants/
 │   │   └── colors.ts            # Light/dark theme palette
 │   │
 │   ├── data/
+│   │   ├── __tests__/
+│   │   │   └── duas.test.ts     # Dua matching + data integrity tests
 │   │   └── duas.ts              # Verified dua database + matchers
 │   │
 │   ├── screens/
@@ -120,7 +161,8 @@ daily-dua-companion/
 │   │   ├── SignUp.tsx
 │   │   ├── Chat.tsx             # Main chat screen
 │   │   ├── Categories.tsx       # Browse duas by category
-│   │   └── Favorites.tsx        # Saved duas
+│   │   ├── Favorites.tsx        # Saved duas
+│   │   └── ResetPassword.tsx    # Password reset / recovery screen
 │   │
 │   ├── services/
 │   │   ├── supabase.ts          # Supabase client + theme/favorites helpers
@@ -134,10 +176,13 @@ daily-dua-companion/
     ├── functions/
     │   └── chat-completion/
     │       └── index.ts         # Edge Function: LLM proxy + system prompt
-    └── migrations/
-        ├── 001_create_favorites_table.sql
-        ├── 002_create_messages_table.sql
-        └── 003_create_chat_requests_table.sql
+    ├── migrations/
+    │   ├── 001_create_favorites_table.sql
+    │   ├── 002_create_messages_table.sql
+    │   ├── 003_create_chat_requests_table.sql
+    │   └── 004_create_duas_table.sql
+    └── seed/
+        └── duas_seed.sql        # Generated seed data (npm run seed:duas)
 ```
 
 ### Key Files Explained
@@ -306,7 +351,6 @@ Please make sure to update tests as appropriate and follow the existing code sty
 - Expand the dua database in `src/data/duas.ts` with more verified duas
 - Improve Arabic font rendering (Amiri font is already installed)
 - Add empty-state illustrations
-- Write unit tests for `findMatchingDua` and `extractDuaFromMessage`
 
 ---
 
@@ -319,6 +363,8 @@ Distributed under the **MIT License**. See `LICENSE` file for more information.
 ## 💬 Contact
 
 Project Link: [https://github.com/Minahilkamil/daily-dua-companion](https://github.com/Minahilkamil/daily-dua-companion)
+
+LinkedIn: <your-link> | Email: minahilkamil@gmail.com
 
 ---
 
