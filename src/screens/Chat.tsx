@@ -233,9 +233,10 @@ export default function ChatScreen({ theme, toggleTheme }: Props) {
       console.error('Error fetching messages:', error);
     } else {
       setMessages(data as Message[]);
+      isNearBottomRef.current = true;
       setTimeout(() => {
         isInitialLoad.current = false;
-      }, 500);
+      }, 1000);
     }
   }
 
@@ -425,6 +426,11 @@ export default function ChatScreen({ theme, toggleTheme }: Props) {
             keyExtractor={(item) => item.id}
             renderItem={renderMessage}
             contentContainerStyle={styles.messagesList}
+            onContentSizeChange={() => {
+              if (isInitialLoad.current) {
+                flatListRef.current?.scrollToEnd({ animated: false });
+              }
+            }}
             onScroll={(e) => {
               const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
               isNearBottomRef.current =
