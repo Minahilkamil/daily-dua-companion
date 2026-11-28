@@ -31,6 +31,7 @@ export default function ChatScreen({ theme, toggleTheme }: Props) {
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
+  const [ready, setReady] = useState(false);
   const flatListRef = useRef<FlatList>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const isInitialLoad = useRef(true);
@@ -205,6 +206,18 @@ export default function ChatScreen({ theme, toggleTheme }: Props) {
       });
     }
   }, [messages, loading]);
+
+  // Initial load: reveal the list (opacity) only after it has laid out, and
+  // fall back to revealing it if history is empty or layout never settles.
+  useEffect(() => {
+    if (initialLoading) return;
+    if (messages.length === 0) {
+      setReady(true);
+      return;
+    }
+    const timer = setTimeout(() => setReady(true), 1500);
+    return () => clearTimeout(timer);
+  }, [initialLoading, messages.length]);
 
   async function checkUser() {
     const {
@@ -422,14 +435,19 @@ export default function ChatScreen({ theme, toggleTheme }: Props) {
         ) : (
           <FlatList
             ref={flatListRef}
+            style={{ opacity: ready ? 1 : 0 }}
             data={messages}
             keyExtractor={(item) => item.id}
             renderItem={renderMessage}
             contentContainerStyle={styles.messagesList}
             onContentSizeChange={() => {
-              if (isInitialLoad.current) {
-                flatListRef.current?.scrollToEnd({ animated: false });
-              }
+              if (!isInitialLoad.current) return;
+              flatListRef.current?.scrollToEnd({ animated: false });
+              setTimeout(() => {
+                setReady(true);
+                isInitialLoad.current = false;
+                isNearBottomRef.current = true;
+              }, 150);
             }}
             onScroll={(e) => {
               const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
