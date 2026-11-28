@@ -364,7 +364,7 @@ Distributed under the **MIT License**. See `LICENSE` file for more information.
 
 Project Link: [https://github.com/Minahilkamil/daily-dua-companion](https://github.com/Minahilkamil/daily-dua-companion)
 
-LinkedIn: <your-link> | Email: minahilkamil@gmail.com
+LinkedIn: https://www.linkedin.com/in/mina125/ | Email: minahilkamil@gmail.com
 
 ---
 
