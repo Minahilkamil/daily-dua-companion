@@ -26,7 +26,6 @@
 
 - [Features](#-features)
 - [Tech Stack](#-tech-stack)
-- [Screenshots](#-screenshots)
 - [How It Works](#how-it-works)
 - [Security](#security)
 - [Testing and CI](#testing-and-ci)
@@ -79,18 +78,6 @@
 | **State**      | React Hooks (`useState`, `useEffect`, `useMemo`, `useRef`)         |
 | **Hosting**    | Vercel (web build of the Expo app)                                 |
 | **Testing**    | Jest (jest-expo) + GitHub Actions CI                               |
-
----
-
-## 📱 Screenshots
-
-|               Login                |                Sign Up                |           Chat (Duas)            |                 Dark Mode                 |
-| :--------------------------------: | :-----------------------------------: | :------------------------------: | :---------------------------------------: |
-| ![Login](./screenshots/login.jpeg) | ![Sign Up](./screenshots/signup.jpeg) | ![Duas](./screenshots/duas.jpeg) | ![Dark Mode](./screenshots/darkmode.jpeg) |
-
-|                  Categories                  |                  Favorites                  |                Logout                |
-| :------------------------------------------: | :-----------------------------------------: | :----------------------------------: |
-| ![Categories](./screenshots/categories.jpeg) | ![Favorites](./screenshots/favorities.jpeg) | ![Logout](./screenshots/logout.jpeg) |
 
 ---
 
