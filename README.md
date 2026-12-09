@@ -315,7 +315,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 - Gemini free tier is occasionally rate-limited or overloaded; the app then falls back to showing the verified dua without AI commentary.
 - Email confirmation is off for the demo; enable it with custom SMTP before production.
 - The rate-limit check is not atomic under heavy concurrent bursts.
-- 18 more duas are in the data file but hidden until each is verified against sunnah.com.
+- 5 more candidate duas are in the data file but hidden until each is verified against sunnah.com or quran.com.
 
 ---
 
